@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- GitHub Pages: /repo (slash yok) açılırsa göreli data/*.js yanlış yere gider; düzelt + base -->
+  <script>
+    (function () {
+      var loc = window.location;
+      if (loc.protocol !== 'http:' && loc.protocol !== 'https:') return;
+      var path = loc.pathname || '/';
+      var parts = path.split('/').filter(Boolean);
+      var last = parts[parts.length - 1] || '';
+      var looksLikeFile = /\.[a-z0-9]{2,8}$/i.test(last);
+      if (!path.endsWith('/') && !looksLikeFile) {
+        loc.replace(path + '/' + loc.search + loc.hash);
+        return;
+      }
+      var basePath = path;
+      if (/index\.html?$/i.test(basePath)) {
+        basePath = basePath.replace(/index\.html?$/i, '');
+      }
+      if (!basePath.endsWith('/')) basePath += '/';
+      var b = document.createElement('base');
+      b.href = loc.origin + basePath;
+      document.head.insertBefore(b, document.head.firstChild);
+    })();
+  </script>
+  <title>YKS Tarih VI — Test Uygulaması</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --text: #e8eef4;
+      --muted: #8b9cb3;
+      --accent: #3d8bfd;
+      --ok: #34c759;
+      --bad: #ff453a;
+      --border: #2d3a4d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2rem;
+    }
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem;
+    }
+    #progress {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    #verify-panel {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 1rem;
+      white-space: pre-wrap;
+    }
+    #verify-panel.error {
+      color: #ffb4ab;
+      border-color: var(--bad);
+    }
+    #topic {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    #question-text {
+      font-size: 1.05rem;
+      margin-bottom: 1.25rem;
+    }
+    #choices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      text-align: left;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .choice:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #1e2a3d;
+    }
+    .choice:disabled { cursor: default; opacity: 0.95; }
+    .choice .lit {
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 6px;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .choice.correct {
+      border-color: var(--ok);
+      background: rgba(52, 199, 89, 0.12);
+    }
+    .choice.correct .lit { background: var(--ok); color: #0f1419; }
+    .choice.wrong {
+      border-color: var(--bad);
+      background: rgba(255, 69, 58, 0.1);
+    }
+    .choice.wrong .lit { background: var(--bad); color: #fff; }
+    .feedback {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    .feedback.ok {
+      border-color: var(--ok);
+      background: rgba(52, 199, 89, 0.08);
+    }
+    .feedback.bad {
+      border-color: var(--bad);
+      background: rgba(255, 69, 58, 0.06);
+    }
+    .feedback .exp-title { margin: 0.5rem 0 0.25rem; color: var(--muted); font-size: 0.85rem; }
+    .feedback .exp { margin: 0 0 0.75rem; }
+    .feedback .right-ans { margin: 0; color: var(--ok); }
+    .actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    .actions button {
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #btn-next {
+      background: var(--accent);
+      color: #fff;
+    }
+    #btn-restart {
+      background: var(--border);
+      color: var(--text);
+    }
+    footer.note {
+      margin-top: 2rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 id="quiz-title">YKS Tarih — Çoktan Seçmeli Test</h1>
+      <p id="progress"></p>
+    </header>
+    <div id="verify-panel" aria-live="polite"></div>
+    <p id="topic"></p>
+    <p id="question-text"></p>
+    <div id="choices"></div>
+    <div id="feedback" class="feedback" hidden></div>
+    <div class="actions">
+      <button type="button" id="btn-next" hidden>Sonraki soru</button>
+      <button type="button" id="btn-restart" hidden>Yeniden başla</button>
+    </div>
+    <footer class="note">
+      300 soru: <code>data/years1.js</code>, <code>data/years2.js</code>, <code>data/facts.js</code> ile oluşturulur. İsterseniz <code>build_questions.py</code> çalıştırarak <code>data/questions.js</code> üretebilirsiniz (isteğe bağlı önbellek).
+    </footer>
+  </div>
+  <script src="data/years1.js"></script>
+  <script src="data/years2.js"></script>
+  <script src="data/facts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
